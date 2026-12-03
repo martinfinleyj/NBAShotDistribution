@@ -70,7 +70,7 @@ shots["corner_3"] = (shots["three"] == True) & (shots["court_y"] < 14)
 ## SHOT DF ORGANIZATION ##
 
 
-shots = shots.groupby("Player Name").filter(lambda x: len(x) >= 0) # filtering for players with 500+ shot attempts
+shots = shots.groupby("Player Name").filter(lambda x: len(x) >= 100) # filtering for players with 500+ shot attempts
 print(len(shots["Player Name"].unique()))
 
 shots_ordered = shots.reindex(columns=["playerid", "Player Name","team", "POSITION","x", "y", "court_x", 
@@ -113,41 +113,28 @@ ax.scatter(
     marker = 'x'
 )
 
-#half court size
-ax.add_patch(
-    patches.Rectangle(
-        (0, 0), 50, 47,
-        fill=False,
-        linewidth=2
-    )
-)
+def court_rect(a,b,x,y):
+    shape = patches.Rectangle(
+        (a, b), x, y,
+        fill = False,
+        linewidth=2 
+        )
+    return ax.add_patch(shape)
 
-#right line
-ax.add_patch(
-    patches.Rectangle(
-        (47, 0), 0, 14,
-        fill=False,
-        linewidth=2
-    )
-)
+def court_cir(a,b,x):
+    shape = patches.Circle(
+        (a, b), x,
+        fill = False,
+        linewidth=2 
+        )
+    return ax.add_patch(shape)
 
-#backboard
-ax.add_patch(
-    patches.Rectangle(
-        (22, 3.7), 6, 0,
-        fill=False,
-        linewidth=2
-    )
-)
-
-#left line
-ax.add_patch(
-    patches.Rectangle(
-        (3, 0), 0, 14,
-        fill=False,
-        linewidth=2
-    )
-)
+court_rect(0,0,50,47) # half court size
+court_rect(47,0,0,14) # right line
+court_rect(3,0,0,14) # left line
+court_rect(22,3.7,6,0) # backboard
+court_rect(0,28,3,0) # left line 2
+court_rect(47,28,50,0) # right line 2
 
 #arc
 ax.add_patch(
@@ -160,56 +147,11 @@ ax.add_patch(
     )
 )
 
+court_cir(25,47,6) # midcourt circle
+court_cir(25,5.25,1.5) # hoop
+court_cir(25,19,6) # midcourt circle
 
-#paint
-ax.add_patch(
-    area_rect
-)
-
-#midcourt circle
-ax.add_patch(
-    patches.Circle(
-        (25, 47), 6,
-        fill=False,
-        linewidth=2
-    )
-)
-
-#hoop
-ax.add_patch(
-    patches.Circle(
-        (25, 5.25), 1.5,
-        fill=False,
-        linewidth=2
-    )
-)
-
-#line left 2
-ax.add_patch(
-    patches.Rectangle(
-        (0, 28), 3, 0, 
-        fill=False,
-        linewidth=2
-    )
-)
-
-#line right 2
-ax.add_patch(
-    patches.Rectangle(
-        (47, 28), 50, 0, 
-        fill=False,
-        linewidth=2
-    )
-)
-
-#midcourt circle
-ax.add_patch(
-    patches.Circle(
-        (25, 19), 6,
-        fill=False,
-        linewidth=2
-    )
-)
+ax.add_patch(area_rect) #paint
 
 ax.set_xlim(0, 50)
 ax.set_ylim(0, 47)
@@ -228,7 +170,7 @@ zone_cols = ["inside_paint", "midrange", "above_break_3", "corner_3"]
 
 shots["shot_zone"] = shots[zone_cols].idxmax(axis=1)
 
-pos_map = shots[["Player Name", "POSITION"]].drop_duplicates("Player Name")   # <<< ADD (moved up here, built from shots)
+pos_map = shots[["Player Name", "POSITION", "team"]].drop_duplicates("Player Name")   # <<< ADD (moved up here, built from shots)
 
 agg = (
     shots.groupby(["Player Name", "POSITION", "shot_zone"])
@@ -259,10 +201,10 @@ zone_points = {
     "corner_3": 3,
 }
 
-agg["E(p)"] = agg["shot_percentage"] * agg["shot_zone"].map(zone_points) #maps points to each zone type
-agg["cE(p)"] = agg["shot_percentage"] * agg["shot_zone"].map(zone_points) * agg["shot_dist"]#maps points to each zone type
+agg["E(p)"] = agg["shot_percentage"] * agg["shot_zone"].map(zone_points) # expected points for that shot
+agg["cE(p)"] = agg["shot_percentage"] * agg["shot_zone"].map(zone_points) * agg["shot_dist"]# contribution to players total E(p)
 
-agg = agg.loc[:, ["Player Name", "POSITION", "shot_zone", "shot_dist", "shot_count", "shot_percentage", "E(p)", "cE(p)"]]
+agg = agg.loc[:, ["Player Name", "POSITION","team", "shot_zone", "shot_dist", "shot_count", "shot_percentage", "E(p)", "cE(p)"]]
 
 # create df of each position, each shot type and boundaries of 10 percentile and 90 percentile of shot distribution
 
@@ -302,7 +244,7 @@ player_dist["pE(p)"] = player_dist["shot_percentage"] * player_dist["optimized_s
 
 player_dist["gain"] = player_dist["pE(p)"] - player_dist["cE(p)"]
 
-player = player_dist.groupby(["Player Name", "POSITION"]).agg(Ep = ("cE(p)", "sum"), 
+player = player_dist.groupby(["Player Name", "POSITION", "team"]).agg(Ep = ("cE(p)", "sum"), 
                                                               pEp = ("pE(p)", "sum"), 
                                                               gain = ("gain", "sum"),
                                                               shot_count = ("shot_count", "sum"),
@@ -349,7 +291,7 @@ plt.scatter(
 )
 
 plt.yticks(y, player_50["Player Name"])
-
+plt.title("GODSPEED / 100 Shots", fontsize = 20)
 
 fig, ax = plt.subplots(figsize=(10,8))
 
@@ -363,9 +305,17 @@ ax.scatter(
     marker = 'x'
 )
 
-ax.set_ylim(-1, 120)
-ax.set_xlim(-10, 2200)
+#ax.set_ylim(-1, 120)
+ax.set_ylim(0, 20)
+plt.xscale("log")
+plt.xlabel("Player Shot Count")
+plt.ylabel("GODSPEED / 100 shots")
+plt.suptitle("Player Shot Count vs. " + r"$\bf{GODSPEED}$", fontsize = 20)
+plt.title("Player distribution split between four major shot locations")
 
 
-r_coef, p_value = stats.pearsonr(player["shot_count"], player["gain"])
-print(f"Pearson r: {r_coef:.4f}, p-value: {p_value:.4f}")
+r_coef, p_value = stats.pearsonr(np.log10(player["shot_count"]), player["gain"])
+print(f"Pearson r: {r_coef:.4f}")
+
+#HOOPS: Hot-zone Optimized Output of Points per Shot.
+#GODSPEED: Gain from Optimized Distribution of Shots, Player Expected-points Efficiency Delta
