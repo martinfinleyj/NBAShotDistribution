@@ -57,7 +57,7 @@ Sources: [add link]
 - Draw the court (lines, paint, arc, hoop) with Matplotlib and plot each player's shots on it
 - Show makes as a density heat map with made shots in green and misses marked with red Xs
 
-[steph curry shot distribution]
+<img width="486" height="473" alt="Steph Curry Shot Distribution" src="https://github.com/user-attachments/assets/01c19641-c230-434e-b2d5-ab240244d1c8" />
 
 ### 3. Assign each shot to a zone.
 Every shot lands in exactly one zone, which I confirmed by checking zone counts sum to the total
@@ -89,7 +89,9 @@ GODSPEED = 100 × (optimized expected points per shot − current). A negative s
 - Chart each ranked player's current and optimized points per 100 shots
 - Plot shot count against GODSPEED on a log axis and compute Pearson correlation
 
-[Shot count vs. GODSPEED] #COMMENT ON GRAPH
+<img width="615" height="547" alt="Shot Count vs. GODSPEED" src="https://github.com/user-attachments/assets/8e331f76-050c-4e2a-8f29-2555a1adfac3" />
+
+- There is no real correlation between Shot Count and GODSPEED once only selecting players with at least 100 attempts
 
 The vertical axis starts at zero, so players with negative scores are not shown
 
