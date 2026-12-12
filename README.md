@@ -14,7 +14,7 @@ Key findings
 - +5.58 expected points per 100 shots: average modeled gain across 417 players (median +4.76)
 - Centers have the largest average gain (+8.14), while guards have the smallest (+4.78)
 - Victor Wembanyama has the highest GODSPEED among ranked players (+18.35)
-- Shot volume had little linear relationship with GODSPEED (r = -0.05, p = 0.34)
+- Shot volume had little linear relationship with GODSPEED (r = -0.05, p = 0.34), players with at least 100 attempts
 
 | Ranked player | GODSPEED / 100 | Attempts |
 | :--- | :--- | :--- |
