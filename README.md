@@ -102,7 +102,6 @@ The vertical axis starts at zero, so players with negative scores are not shown
 - Free throws, defense, shot clock and teammates are not modeled
 - Positional limits may not reflect an individual player's skills
 - Positions come from the index file, so the data has seven labels (such as C-F and G-F) rather than five
-- Known issue: accented names do not match the ranking file, so Dončić, Jokić and Vučević are missing from the ranked chart
 
 ## Future work
 
