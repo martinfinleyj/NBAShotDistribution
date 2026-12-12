@@ -16,6 +16,7 @@ import pandas as pd
 import numpy as np
 from scipy.optimize import linprog
 from scipy import stats
+from unidecode import unidecode
 
 
 ## PLAYER MAPPING ##
@@ -26,6 +27,7 @@ player_data = pd.read_csv("PlayerIndex_nba_stats.csv")
 rankings = pd.read_csv("nbarankings.csv")
 player_map = player_data.loc[:, ["PERSON_ID", "PLAYER_LAST_NAME", "PLAYER_FIRST_NAME", "POSITION"]]
 player_map = player_map.rename(columns={"PERSON_ID": "playerid"})
+player_map["PLAYER_LAST_NAME"] = player_map["PLAYER_LAST_NAME"].apply(unidecode)
 
 rankings["Player Name"] = rankings["Player Name"].str.split(",").str[0]
 
@@ -34,7 +36,6 @@ result["Player Name"] = result["PLAYER_FIRST_NAME"] + " " + result["PLAYER_LAST_
 
 
 ## ADDING COLS TO SHOTS ##
-
 
 shots = result.loc[:, ["playerid", "Player Name","team", "x", "y","dist", "type", "subtype", "desc", "POSITION"]]
 shots = shots[shots["type"].isin(["Made Shot", "Missed Shot"])]
@@ -77,7 +78,7 @@ shots_ordered = shots.reindex(columns=["playerid", "Player Name","team", "POSITI
                                        "court_y", "dist", "three", "inside_paint",
                                        "midrange", "above_break_3", "corner_3", "assisted", "subtype", "desc","made"])
 
-player = "Stephen Curry" # player for testings
+player = "Victor Wembanyama" # player for testings
 
 shots_player = shots_ordered[shots_ordered["Player Name"] == player].copy()
 
@@ -292,6 +293,7 @@ plt.scatter(
 
 plt.yticks(y, player_50["Player Name"])
 plt.title("GODSPEED / 100 Shots", fontsize = 20)
+plt.legend(title = "Categories", loc = "best")
 
 fig, ax = plt.subplots(figsize=(10,8))
 
@@ -316,6 +318,9 @@ plt.title("Player distribution split between four major shot locations")
 
 r_coef, p_value = stats.pearsonr(np.log10(player["shot_count"]), player["gain"])
 print(f"Pearson r: {r_coef:.4f}")
+
+avg_gain = player["gain"].mean()
+ranked_pos = player.groupby("POSITION")["gain"].mean()
 
 #HOOPS: Hot-zone Optimized Output of Points per Shot.
 #GODSPEED: Gain from Optimized Distribution of Shots, Player Expected-points Efficiency Delta
