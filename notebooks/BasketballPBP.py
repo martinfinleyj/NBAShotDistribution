@@ -261,7 +261,7 @@ fig, ax = plt.subplots(figsize=(10,15))
 
 plt.axis('on')
 
-p = player[player["Player Name"].isin(["Stephen Curry", "LeBron James", "James Harden", "Isaiah Stevens", "Bol Bol"])]
+p = player[player["Player Name"].isin(["Nikola Jokic", "Luka Doncic", "Nikola Vucevic"])]
 
 player_50 = player_50.sort_values("gain").reset_index(drop=True)
 
@@ -321,6 +321,36 @@ print(f"Pearson r: {r_coef:.4f}")
 
 avg_gain = player["gain"].mean()
 ranked_pos = player.groupby("POSITION")["gain"].mean()
+
+for i in range(len(p)):
+    plt.plot(
+        [(p.loc[i, "Ep"] *100),
+         (p.loc[i, "pEp"] * 100)],
+        [i, i],
+        color = "Blue"
+    )
+
+# Current values
+plt.scatter(
+    p["Ep"]*100,
+    y,
+    label="Current",
+    color = "Red"
+)
+
+# Optimized values
+plt.scatter(
+    p["pEp"]*100,
+    y,
+    label="Optimized",
+    color="Purple"
+)
+
+plt.yticks(y, p["Player Name"])
+plt.title("GODSPEED / 100 Shots 3 Stars", fontsize = 20)
+plt.legend(title = "Categories", loc = "best")
+
+fig, ax = plt.subplots(figsize=(10,8))
 
 #HOOPS: Hot-zone Optimized Output of Points per Shot.
 #GODSPEED: Gain from Optimized Distribution of Shots, Player Expected-points Efficiency Delta
